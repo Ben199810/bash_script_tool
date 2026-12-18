@@ -1,13 +1,11 @@
 # 功能：統計 Redis Cluster 各節點的已連線客戶端、maxclients 使用率及拒絕連線數。
 # 用途：檢查 Master、Replica 與全叢集的連線容量，協助排查連線耗盡或拒絕連線。
 
-read -r -s -p "Redis Password: " REDISCLI_AUTH && echo && export REDISCLI_AUTH
-read -r -p "Redis seed host [127.0.0.1]: " SEED_HOST
-SEED_HOST="${SEED_HOST:-127.0.0.1}"
-read -r -p "Redis seed port [6379]: " SEED_PORT
-SEED_PORT="${SEED_PORT:-6379}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/../modules/redis_connection.sh"
+redis_prompt_connection
 
-redis-cli -h "$SEED_HOST" -p "$SEED_PORT" CLUSTER NODES \
+redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" CLUSTER NODES \
   | awk '{split($2, a, "@"); print a[1], $3}' \
   | while read -r addr role; do
       host="${addr%:*}"

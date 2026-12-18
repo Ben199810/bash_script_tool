@@ -4,18 +4,11 @@
 
 set -euo pipefail
 
-read -rp "Redis IP [127.0.0.1]: " HOST
-HOST="${HOST:-127.0.0.1}"
-
-read -rp "Redis Port [6379]: " PORT
-PORT="${PORT:-6379}"
-
-read -rs -p "Redis Password (留空表示免密碼): " PASS
-echo ""
-if [ -n "$PASS" ]; then
-  export REDISCLI_AUTH="$PASS"
-  unset PASS
-fi
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/../modules/redis_connection.sh"
+redis_prompt_connection
+HOST="$REDIS_HOST"
+PORT="$REDIS_PORT"
 
 echo "請輸入要刪除的 Key 或 pattern（一行一個，輸入完按空白行結束）："
 PATTERNS=()
